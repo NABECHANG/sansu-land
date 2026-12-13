@@ -1,0 +1,108 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7ef"><meta name="apple-mobile-web-app-capable" content="yes"><title>算数ランド</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7ef;color:#193d42;font:bold 16px "Hiragino Maru Gothic ProN",sans-serif}main{margin:auto;width:min(94%,650px);padding:16px 0 36px}header,nav,.line,article,a{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{margin-bottom:18px}h1{font-size:23px;margin:0;letter-spacing:1px}b{color:#087567}button,a{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;background:white;padding:12px;border:0;border-radius:15px;box-shadow:0 3px #dae2dc;text-decoration:none}button:active,a:active{transform:translateY(2px)}a{background:#ffe6ad;margin:0 0 20px;padding:14px}small{font-size:13px;color:#526869}a small{margin-left:auto}nav button{flex:1}.active,#go{background:#087567;color:white;box-shadow:0 3px #07564e}h2{font-size:18px;margin:25px 0 14px}#topics{display:grid;grid-template-columns:1fr 1fr;gap:13px}#topics button{text-align:left;padding:14px 10px;font-size:clamp(14px,4vw,18px)}strong{display:block;width:fit-content;padding:5px 9px;background:#d7f2e8;color:#16685b;border-radius:10px;margin-bottom:10px;font-size:18px}#topics button:nth-child(3n+2) strong{background:#ffe8cb;color:#964820}#topics button:nth-child(3n) strong{background:#e5e6ff;color:#505297}#topics small{display:block;margin-top:6px}
+article{background:white;border-radius:23px;flex-direction:column;padding:20px 10px;margin:15px 0;box-shadow:0 4px #dae2dc;text-align:center}#q{font-size:clamp(20px,5.3vw,29px);line-height:1.5;white-space:pre-line}#answer{font-size:27px;color:#067568;border-bottom:3px solid #73cbb3;min-width:120px}#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:460px;margin:auto}#keys button{font-size:25px;padding:6px;height:clamp(44px,7.6svh,70px)}#keys .wide{font-size:17px}#go{grid-column:span 2}#go:disabled{opacity:.55}#note{text-align:center;line-height:1.6;margin:10px 0}#back,#hint{font-size:14px}#hint{background:#ffebbb}progress{width:100%;accent-color:#087567;height:10px;margin-top:10px}#done{text-align:center;line-height:2}#done button{margin:7px}[hidden]{display:none!important}@media(max-height:700px){main{padding-top:6px}article{margin:8px 0;padding:8px}header{margin-bottom:8px}#keys{gap:7px}}
+nav{gap:6px}nav button{padding:13px 0}a{margin-bottom:12px}</style>
+<main><header><h1>🌱 算数ランド</h1><button id="back" hidden>単元にもどる</button></header>
+<section id="home"><a href="kuku.html">🐱 九九ランド <small>小2・かけ算の練習 〉</small></a><a href="flash.html" style="background:#dce6ff">⚡ フラッシュ暗算 <small>たし算に挑戦 〉</small></a><nav id="grades"></nav><h2>たんげんをえらぼう　<small>各5問・最高点を記録</small></h2><div id="topics"></div></section>
+<section id="play" hidden><div class="line"><b id="unit"></b><span id="count"></span></div><progress id="bar"></progress><article><div id="q"></div><div id="answer"></div><small id="guide"></small></article><div class="line"><button id="hint">💡 ヒント</button><span id="feedback" aria-live="polite"></span></div><div id="note" hidden></div><div id="keys"></div></section><section id="done" hidden></section></main>
+<script>
+const $=id=>document.getElementById(id),r=(n,m=1)=>m+Math.floor(Math.random()*(n-m+1)),gcd=(a,b)=>b?gcd(b,a%b):a,F=(a,b)=>b===1?a:a+'/'+b,R=x=>Math.round(x*1e6)/1e6
+const units={
+2:[
+['たし算','＋',(a,b)=>[a+' ＋ '+b,a+b,'10のまとまりを つくろう。']],
+['ひき算','−',(a,b)=>[(a+b)+' − '+b,a,'10ずつの まとまりに わけてみよう。']],
+['２けたのたし算','25＋38',(a,b,c)=>[(a+10)+' ＋ '+(b*10+c),a+10+b*10+c,'一のくらいから たそう。']],
+['２けたのひき算','72−35',(a,b,c)=>[(a%10+b*10)+' − '+(b*10-c),a%10+c,'一のくらいが たりないときは 十のくらいから かりよう。']],
+['かけ算','×',(a,b,c)=>[c+'こずつ '+b+'ふくろ。ぜんぶで？',c*b,'１ふくろの かずを '+b+'かい たそう。','こ']],
+['時こくと時間','時計',(a,b,c)=>[b+'時'+c*5+'分から\n'+b+'時55分まで 何分？',55-c*5,'55から '+c*5+' を ひこう。','分']],
+['長さ','cm',(a,b)=>[b+' cm '+a%10+' mm は 何 mm？',b*10+a%10,'1 cm は 10 mm だよ。','mm']],
+['水のかさ','L',(a,b)=>[b+' L '+a%10+' dL は 何 dL？',b*10+a%10,'1 L は 10 dL だよ。','dL']]
+],
+3:[
+['３けたのたし算','＋',(a,b,c)=>[(100+a*10)+' ＋ '+(b*100+c),100+a*10+b*100+c,'位をそろえて、一の位から計算しよう。']],
+['３けたのひき算','−',(a,b,c)=>[(b*100+a)+' − '+(100+c),b*100+a-100-c,'位をそろえてひこう。']],
+['かけ算','×',(a,b,c)=>[(a+10)+' × '+b,(a+10)*b,'十の位と一の位に分けてかけよう。']],
+['わり算','÷',(a,b,c)=>[b*c+' ÷ '+b,c,b+'のだんの九九をつかおう。']],
+['あまりのあるわり算','あまり',(a,b,c)=>[(b*c+1+a%(b-1))+' ÷ '+b+' のあまりは？',1+a%(b-1),'あまりは '+b+' より小さいよ。']],
+['小数のたし算','0.1',(a,b)=>[a/10+' ＋ '+b/10,(a+b)/10,'0.1がいくつあるか考えよう。']],
+['分数のたし算','⅕',(a,b,c)=>['1/'+(b+c)+' ＋ '+c+'/'+(b+c),(1+c)/(b+c),'分母はそのままで分子をたそう。','',true]],
+['重さ','kg',(a,b)=>[b+' kg '+a*10+' g は何 g？',b*1000+a*10,'1 kg は 1000 g だよ。','g']]
+],
+4:[
+['大きな数','万',(a,b)=>[a+'万'+b+'千を数字で書こう。',a*10000+b*1000,'一万は10000、千は1000。']],
+['わり算の筆算','÷',(a,b,c)=>[(a+10)*(b*10+c)+' ÷ '+(b*10+c),a+10,'およその商を考えて、かけ算で確かめよう。']],
+['計算の順序','( )',(a,b,c)=>[a+' ＋ '+b+' × '+c,a+b*c,'かけ算を先にしよう。']],
+['小数のかけ算','0.1 ×',(a,b)=>[a/10+' × '+b,a*b/10,'10倍して計算し、答えを10でわろう。']],
+['小数のわり算','0.1 ÷',(a,b)=>[a*b/10+' ÷ '+b,a/10,'0.1を単位にして考えよう。']],
+['分数のひき算','−',(a,b,c)=>[(b+c)+'/'+b+' − 1/'+b,(b+c-1)/b,'分母はそのままで分子を計算しよう。','',true]],
+['長方形の面積','▭',(a,b)=>['たて '+a+' cm、横 '+b+' cm の\n長方形の面積は？',a*b,'たて × 横','cm²']],
+['角の大きさ','°',(a,b)=>['一直線の角を2つに分けました。\n一方が '+a*5+'°なら、もう一方は？',180-a*5,'一直線の角は180°だよ。','°']]
+],
+
+5:[
+['小数のかけ算','×', (a,b)=>[a/10+' × '+b/10,a*b/100,'整数でかけてから、小数点を左に2けた動かそう。']],
+['小数のわり算','÷',(a,b)=>[a*b/100+' ÷ '+b/10,a/10,'両方の数を10倍して、わる数を整数にしよう。']],
+['公約数','12・18',(a,b,c)=>['最大公約数は？\n'+a*c+' と '+b*c,gcd(a,b)*c,'両方をわり切れる数のうち、一番大きい数をさがそう。']],
+['公倍数','6・9',(a,b)=>['最小公倍数は？\n'+a+' と '+b,a*b/gcd(a,b),'大きい方の数の倍数を順に調べよう。']],
+['分数のたし算','½ ＋ ⅓',(a,b,c)=>['1/'+b+' ＋ 1/'+(b+c),1/b+1/(b+c),'分母を同じ数にそろえて、分子をたそう。','',true]],
+['分数のひき算','½ − ⅓',(a,b,c)=>['1/'+b+' − 1/'+(b+c),1/b-1/(b+c),'通分してから分子をひこう。','',true]],
+['三角形の面積','△',(a,b)=>['底辺 '+a+' cm、高さ '+b+' cm\n三角形の面積は？',a*b/2,'底辺 × 高さ ÷ 2','cm²']],
+['直方体の体積','▣',(a,b,c)=>['たて '+a+' cm、横 '+b+' cm\n高さ '+c+' cm の直方体の体積は？',a*b*c,'たて × 横 × 高さ','cm³']],
+['平均','平均',(a,b,c)=>['この3つの数の平均は？\n'+[a,b,a+b+3*c-(2*(a+b)%3+3)%3].join('、'),Math.floor(2*(a+b)/3)+c,'合計を個数の3でわろう。']],
+['割合','%',(a,b)=>[20*b+' 人のうち '+a*b+' 人は何％？',5*a,'くらべる量 ÷ もとにする量 × 100','％']],
+['単位量あたり','円 / 個',(a,b)=>[b+' 個で '+a*b*10+' 円のおかし。\n1個あたり何円？',a*10,'代金を個数でわろう。','円']],
+['速さ','km/h',(a,b)=>[b+' 時間で '+a*b*5+' km 走る車。\n時速は何 km？',a*5,'道のり ÷ 時間','km/h']]
+],
+6:[
+['分数のかけ算','⅔ × ⅗',(a,b,c)=>[c+'/'+(c+1)+' × '+b+'/'+(b+2),c*b/((c+1)*(b+2)),'分子どうし、分母どうしをかけよう。','',true]],
+['分数のわり算','⅔ ÷ ⅗',(a,b,c)=>[c+'/'+(c+1)+' ÷ '+b+'/'+(b+2),c*(b+2)/((c+1)*b),'わる数の分母と分子を入れかえて、かけよう。','',true]],
+['文字と式','x',(a,b,c)=>['x × '+b+' ＋ '+c+' ＝ '+(a*b+c)+'\nx の値は？',a,'右辺から '+c+' をひいて、'+b+' でわろう。']],
+['比','2 : 3',(a,b,c)=>[a+' : '+b+' ＝ '+a*c+' : □\n□ に入る数は？',b*c,'左の数が何倍になったか調べよう。']],
+['比例','y ＝ ax',(a,b,c)=>['y は x に比例します。\nx が '+b+' のとき y は '+a*b+'。\nx が '+(b+c)+' のとき y は？',a*(b+c),'y ÷ x で比例定数を求めよう。']],
+['反比例','x × y',(a,b,c)=>['y は x に反比例します。\nx が '+b+' のとき y は '+a*c+'。\nx が '+b*c+' のとき y は？',a,'x と y の積はいつも同じだよ。']],
+['円の面積','○',(a,b)=>['半径 '+a+' cm の円の面積は？\n円周率は 3.14',a*a*3.14,'半径 × 半径 × 円周率','cm²']],
+['円柱の体積','円柱',(a,b)=>['半径 '+a+' cm、高さ '+b+' cm の円柱。\n体積は？ 円周率は 3.14',a*a*3.14*b,'底面の円の面積 × 高さ','cm³']],
+['拡大図と縮図','1 : n',(a,b)=>['縮尺 1/'+b*100+' の地図で '+a+' cm。\n実際の長さは何 m？',a*b,'地図の長さを '+b*100+' 倍し、100でわって m に直そう。','m']],
+['対称な図形','◇',(a,b)=>['正'+['','一','二','三','四','五','六','七','八','九','十'][b+1]+'角形の対称の軸は何本？',b+1,'正多角形では辺の数と同じ本数だよ。','本']],
+['資料の整理','中央値',(a,b,c)=>{let t=[a,b,c,a+c,b+c];return ['中央値は？\n'+t.join('、'),t.sort((x,y)=>x-y)[2],'小さい順に並べたときの真ん中だよ。']}],
+['場合の数','何通り',(a,b)=>[b+' 人から代表を2人選びます。\n選び方は何通り？',b*(b-1)/2,'順番を逆にした同じ組があるので、人数 × (人数 − 1) ÷ 2','通り']]
+]}
+let grade,topic,list,i,miss,wrong,ok,value,key,retry,replace
+function btn(parent,title,fn){let b=document.createElement('button');b.innerHTML=title;b.onclick=fn;$(parent).append(b);return b}
+function best(k,n=0){try{let v=Math.max(n,+localStorage.getItem(k)||0);if(n)localStorage.setItem(k,v);return v}catch{return n}}
+function screen(id){for(let s of ['home','play','done'])$(s).hidden=s!==id;$('back').hidden=id==='home';window.scrollTo(0,0)}
+function menu(n){grade=n;screen('home');;[...$('grades').children].forEach((b,i)=>b.className=i+2===n?'active':'');$('topics').innerHTML=''
+units[n].forEach(t=>{let k='math'+n+t[0],v=best(k);btn('topics','<strong>'+t[1]+'</strong>'+t[0]+'<small>'+(v?'★ 最高 '+v+' / 5':'練習する')+'</small>',()=>{topic=t;key=k;start()})})}
+$('back').onclick=()=>menu(grade);for(let n=2;n<=6;n++)btn('grades',n+'年',()=>menu(n))
+function make(t){let arr=[];for(let j=0;j<500&&arr.length<5;j++){let q=t[2](r(19,2),r(9,2),r(7,2));if(!arr.some(p=>p[0]===q[0]))arr.push(q)}return arr}
+function start(items){retry=!!items;list=items||make(topic);miss=[];i=0;screen('play');ask()}
+function ask(){let [q,v,h,u='',frac]=list[i];wrong=ok=replace=false;value=''
+$('unit').textContent=grade+'年・'+topic[0];$('count').textContent=(i+1)+' / '+list.length;$('bar').max=list.length;$('bar').value=i
+$('q').textContent=q;$('guide').textContent=frac?'分数は 2/3 のように入力。整数もOK':'数字で答えよう';$('note').hidden=true;$('note').textContent=h;$('hint').onclick=()=>{$('note').hidden=!$('note').hidden};$('feedback').textContent=''
+$('keys').innerHTML=''
+for(let k of ['7','8','9','4','5','6','1','2','3',frac?'/':'.','0','けす','クリア','答え合わせ']){
+let b=btn('keys',k,()=>press(k));if(k.length>1)b.className='wide';if(k==='答え合わせ')b.id='go'}
+draw()}
+function draw(){$('answer').textContent=(value||'？')+' '+(list[i][3]||'');$('go').disabled=!value}
+function press(k){
+if(ok){if(k==='答え合わせ'){if(++i<list.length)ask();else finish()}return}
+if(k==='答え合わせ'){
+let [a,b='1']=value.split('/')
+if(!a||!+b||value.endsWith('.')){$('feedback').textContent='入力を確認してね';return}
+let v=list[i][1]
+if(Math.abs(+a/+b-v)>1e-10){wrong=replace=true;$('feedback').textContent='おしい！ もう一度';$('note').hidden=false;return}
+ok=true;if(wrong)miss.push(list[i]);$('feedback').textContent='⭐ 正解！';$('bar').value=i+1;$('go').textContent=i+1===list.length?'結果を見る':'次の問題';return}
+if(k==='けす')value=value.slice(0,-1)
+else if(k==='クリア')value=''
+else{if(replace)value=''
+if(value.length>=10)return
+if(k==='/'&&!value)return
+if((k==='/'||k==='.')&&value.includes(k))return
+value+=k==='.'&&!value?'0.':k}
+replace=false;$('feedback').textContent='';draw()}
+function finish(){let score=list.length-miss.length;if(!retry)best(key,score);screen('done');$('done').innerHTML='<h2>🏆 '+topic[0]+'</h2>1回で正解した問題<br><h1>'+score+' / '+list.length+' 問</h1><br>'
+if(miss.length)btn('done','間違えた問題を解き直す',()=>start(miss)).className='active'
+btn('done','新しい5問',()=>start());btn('done','単元を選ぶ',()=>menu(grade))}
+menu(5)
+</script></html>

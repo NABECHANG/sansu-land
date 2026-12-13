@@ -1,0 +1,48 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7ef"><meta name="apple-mobile-web-app-capable" content="yes"><title>フラッシュ暗算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7ef;color:#193d42;font:bold 16px "Hiragino Maru Gothic ProN",sans-serif}main{margin:auto;width:min(94%,650px);padding:16px 0 36px}header,nav,.line,article,a{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{margin-bottom:18px}h1{font-size:23px;margin:0;letter-spacing:1px}b{color:#087567}button,a{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;background:white;padding:12px;border:0;border-radius:15px;box-shadow:0 3px #dae2dc;text-decoration:none}button:active,a:active{transform:translateY(2px)}a{background:#ffe6ad;margin:0 0 20px;padding:14px}small{font-size:13px;color:#526869}a small{margin-left:auto}nav button{flex:1}.active,#go{background:#087567;color:white;box-shadow:0 3px #07564e}h2{font-size:18px;margin:25px 0 14px}#topics{display:grid;grid-template-columns:1fr 1fr;gap:13px}#topics button{text-align:left;padding:14px 10px;font-size:clamp(14px,4vw,18px)}strong{display:block;width:fit-content;padding:5px 9px;background:#d7f2e8;color:#16685b;border-radius:10px;margin-bottom:10px;font-size:18px}#topics button:nth-child(3n+2) strong{background:#ffe8cb;color:#964820}#topics button:nth-child(3n) strong{background:#e5e6ff;color:#505297}#topics small{display:block;margin-top:6px}
+article{background:white;border-radius:23px;flex-direction:column;padding:20px 10px;margin:15px 0;box-shadow:0 4px #dae2dc;text-align:center}#q{font-size:clamp(20px,5.3vw,29px);line-height:1.5;white-space:pre-line}#answer{font-size:27px;color:#067568;border-bottom:3px solid #73cbb3;min-width:120px}#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:460px;margin:auto}#keys button{font-size:25px;padding:6px;height:clamp(44px,7.6svh,70px)}#keys .wide{font-size:17px}#go{grid-column:span 2}#go:disabled{opacity:.55}#note{text-align:center;line-height:1.6;margin:10px 0}#back,#hint{font-size:14px}#hint{background:#ffebbb}progress{width:100%;accent-color:#087567;height:10px;margin-top:10px}#done{text-align:center;line-height:2}#done button{margin:7px}[hidden]{display:none!important}@media(max-height:700px){main{padding-top:6px}article{margin:8px 0;padding:8px}header{margin-bottom:8px}#keys{gap:7px}}
+nav{gap:6px}nav button{padding:13px 0}a{margin-bottom:12px}</style>
+<style>main{max-width:500px;text-align:center}select{font:inherit;padding:12px;border-radius:12px;border:1px solid #b7cfcb;color:inherit;background:white;width:48%}label{display:flex;align-items:center;justify-content:space-between;padding:10px}#display{font:bold clamp(74px,17vw,110px) system-ui;height:1.5em;line-height:1.5}#run{background:#193d42;color:#fff;border-radius:25px;padding:25px 10px;margin:20px 0}#start{width:100%;margin-top:20px}#review{line-height:2;overflow-wrap:anywhere}#review button{margin:6px}header a{font-size:14px;margin:0}#sum{font-size:32px}</style>
+<main><header><h1 style="font-size:19px">⚡ フラッシュ暗算</h1><a href="./">メニュー</a></header>
+<div id="setup"><article>出てくる数をぜんぶたそう！<small>さいしょは 1けた・3こ がおすすめ</small></article>
+<label>数のけた<select id="digits"><option value="1">1けた</option><option value="2">2けた</option><option value="3">3けた</option></select></label>
+<label>数のこすう<select id="amount"><option value="3">3こ</option><option value="5">5こ</option><option value="10">10こ</option><option value="15">15こ</option></select></label>
+<label>1こあたり<select id="speed"><option value="2000">2秒</option><option value="1500">1.5秒</option><option value="1000">1秒</option><option value="700">0.7秒</option><option value="500">0.5秒</option></select></label>
+<button id="start" class="active">スタート</button></div>
+<div id="run" hidden><div id="counter"></div><div id="display"></div><button id="stop">やめる</button></div>
+<div id="answering" hidden><article>ぜんぶで いくつ？<b id="sum">？</b></article><div id="keys"></div></div>
+<div id="review" hidden><article><h2 id="verdict"></h2><div id="formula"></div></article><button id="again" class="active">新しい問題</button><button id="repeat">同じ問題</button></div>
+<button id="reset" hidden>せっていにもどる</button>
+</main><script>
+const $=id=>document.getElementById(id)
+let numbers=[],timer,index,value
+function show(id){clearTimeout(timer);for(let n of ['setup','run','answering','review'])$(n).hidden=n!==id;$('reset').hidden=['setup','run'].includes(id)}
+function begin(fresh){
+show('run')
+let min=10**(Number($('digits').value)-1)
+if(fresh)numbers=Array.from({length:+$('amount').value},()=>min+Math.floor(Math.random()*9*min))
+index=0;$('counter').textContent='ようい…';$('display').textContent='⚡';timer=setTimeout(step,1100)
+}
+function step(){
+if(index===numbers.length){show('answering');value='';draw();return}
+let time=+$('speed').value
+$('display').textContent=numbers[index++];$('counter').textContent=index+' / '+numbers.length
+timer=setTimeout(()=>{$('display').textContent='';timer=setTimeout(step,120)},time-120)
+}
+function draw(){$('sum').textContent=value||'？';$('go').disabled=!value}
+function press(k){
+if(k==='答え合わせ'){if(!value)return
+let total=numbers.reduce((a,b)=>a+b,0)
+show('review');$('verdict').textContent=+value===total?'⭐ せいかい！':'おしい！ 入れた数は '+value
+$('formula').textContent=numbers.join(' ＋ ')+' ＝ '+total;return}
+if(k==='けす')value=value.slice(0,-1)
+else if(k==='クリア')value=''
+else if(value.length<5)value+=k
+draw()}
+for(let k of ['7','8','9','4','5','6','1','2','3','けす','0','クリア','答え合わせ']){
+let b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);if(k.length>1)b.className='wide';if(k==='答え合わせ'){b.id='go';b.style.gridColumn='1 / -1'}$('keys').append(b)}
+$('start').onclick=$('again').onclick=()=>begin(true);$('repeat').onclick=()=>begin(false)
+$('stop').onclick=$('reset').onclick=()=>show('setup')
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('run').hidden)show('setup')})
+</script></html>

@@ -1,0 +1,75 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e6faf8"><title>九九ランド</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#23465a;background:radial-gradient(#98d6db55 1.4px,transparent 1.6px) 0 0/22px 22px,#e6faf8;font: bold 17px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}main{width:min(680px,94%);margin:auto;padding:24px 0}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:clamp(23px,5vw,34px);margin:0;color:#137d78}button{font:inherit;cursor:pointer;color:inherit;border:none;border-radius:16px;background:white;box-shadow:0 4px #bedede;padding:12px;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:none}button:hover{filter:brightness(.96)}nav{margin:24px 0 20px;display:grid;grid-template-columns:repeat(9,1fr)}nav button{padding:10px 0;font-size:24px;border-radius:13px}small{display:block;font-size:12px}.on,#next{background:#09867e;color:white;box-shadow:0 4px #04635e}section{background:white;border-radius:30px;padding:clamp(14px,4vw,32px);text-align:center;box-shadow:0 8px #c6e7e4,0 16px 40px #17596712}.track{display:flex;gap:5px;margin:14px 0 24px}.track b{flex:1;background:#eaf1f4;height:11px;border-radius:10px}.track .ok{background:#20bc9a}.track .miss{background:#ffc453}.track .now{background:#6daeea}.scene{background:#fff6d9;border-radius:22px;padding:18px 5px;display:flex;align-items:center;justify-content:center;gap:4%}svg{width:23%;max-width:125px}#sum{font:bold clamp(34px,8vw,62px) system-ui;white-space:nowrap}em{color:#e97336;font-style:normal}#msg{margin:20px 0 14px;min-height:26px}.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:440px;margin:auto}.answers button{font-size:26px;padding:7px 0;background:#e9f3ff;box-shadow:0 4px #bdd5f2}.answers .erase{background:#ffeddc;box-shadow:0 4px #f6cfa8;font-size:16px}.answers .check{background:#09867e;color:white;box-shadow:0 4px #04635e;font-size:clamp(13px,3.6vw,18px)}.check:disabled{opacity:.5}#choices[hidden],#dots:empty{display:none}em{display:inline-block;min-width:1.35em;border-bottom:3px solid}@media(max-height:880px){main{padding:10px 0}nav{margin:14px 0}section{padding:15px}.scene{padding:5px}svg{max-width:80px}.track{margin:8px 0 12px}#msg{margin:10px 0}}footer{margin-top:24px;display:flex;justify-content:center;gap:15px}footer button{background:#eff6f7;box-shadow:0 4px #d7e6e9}#dots{display:grid;gap:4px;justify-content:center;margin:16px}i{width:14px;height:14px;border-radius:50%;background:#ff9e45}i:nth-child(even){background:#169989}table{width:100%;border-spacing:2px;table-layout:fixed}td,th{padding:9px 0;background:#ecf7f8;border-radius:6px;font-size:clamp(13px,3vw,21px)}th{background:#127f79;color:white}td{cursor:pointer}td:hover,.lit{background:#ffe08b}#mix{font-size:15px;padding:8px 12px}#result button{margin:10px}#result{line-height:2}@media(max-width:480px){nav{gap:4px}nav button{font-size:19px}header button{font-size:14px}.answers{gap:12px}section{padding-bottom:22px}}
+
+@media(max-width:600px){
+main{width:96%;padding:8px 0 calc(12px + env(safe-area-inset-bottom))}
+header{padding:0 5px}button{min-height:44px;user-select:none;-webkit-user-select:none}
+nav{margin:11px 0 14px;gap:3px}nav button{border-radius:9px;padding:5px 0;font-size:19px}
+section{padding:12px;border-radius:21px}.scene{padding:4px}svg{width:20%;max-width:74px}
+#sum{font-size:clamp(29px,8.8vw,42px)}.track{margin:8px 0 10px}.track b{height:8px}
+#msg{margin:9px 0;font-size:16px}.answers{gap:10px}
+.answers button{height:clamp(45px,8svh,72px);padding:0;font-size:27px}
+.answers .check{font-size:clamp(14px,4vw,18px);line-height:1.15}
+footer{margin-top:15px}footer button{width:100%}
+#dots{gap:3px;margin:6px}i{height:9px;width:9px}
+@media(max-height:640px){svg{max-width:44px}.answers{gap:8px}#msg{margin:5px 0}section{padding:8px}footer{margin-top:10px}nav{margin:7px 0 10px}}
+}
+#modes{display:flex;gap:5px;margin:0 0 12px}#modes button{flex:1;font-size:clamp(12px,3.3vw,16px);padding:6px 1px}#label{display:block;text-align:center}</style>
+<main><a href="./" style="color:#137d78;display:block;margin-bottom:6px;font-size:14px">算数メニューにもどる</a><header><h1>⭐ 九九ランド</h1><button id="toggle">▦ 九九ひょう</button></header>
+<nav id="levels"></nav>
+<div id="modes"><button id="order">じゅんばん</button><button id="one">このだん<br>シャッフル</button><button id="all">ぜんだん<br>シャッフル</button></div><section id="quiz"><span id="label"></span><div class="track" id="track"></div>
+<div class="scene"><svg viewBox="0 0 120 115" aria-hidden="true"><path fill="#ffa74c" stroke="#bb652b" stroke-width="4" stroke-linejoin="round" d="M13 55L10 10Q11 3 39 22Q60 16 81 22Q110 2 110 10L107 55C131 128 -10 128 13 55Z"/><path fill="#ffceae" d="M17 16L32 26L18 37M103 16L88 26L102 37"/><ellipse fill="#fff5da" cx="60" cy="79" rx="42" ry="24"/><path stroke="#d67935" stroke-width="6" stroke-linecap="round" d="M50 25v8M60 24v13M70 25v8"/><g fill="#49342b"><ellipse cx="38" cy="56" rx="5" ry="7"/><ellipse cx="82" cy="56" rx="5" ry="7"/><path d="M54 62h12l-6 6Z"/></g><path d="M49 69q5 8 11-2q6 10 11 2" fill="none" stroke="#49342b" stroke-width="3" stroke-linecap="round"/><path stroke="#ff8264" stroke-width="7" stroke-linecap="round" d="M24 68h8M88 68h8"/></svg><div id="sum"></div></div>
+<div id="msg" aria-live="polite"></div><div id="dots"></div><div class="answers" id="choices"></div><footer><button id="hint">💡 ヒント</button><button id="next" hidden>つぎへ</button></footer></section>
+<section hidden id="result"></section><section hidden id="chart"><div id="read">すうじを おしてみよう！</div><br><table id="grid"></table></section></main>
+<script>
+const el=id=>document.getElementById(id),nums=Array.from({length:9},(_,i)=>i+1)
+let level=2,list,pos,marks,missed,wrong,done
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function button(parent,title,action){let b=document.createElement('button');b.innerHTML=title;b.onclick=action;el(parent).append(b);return b}
+nums.forEach(n=>button('levels',n+'<small>のだん</small>',()=>start(n)))
+let mode='order',selected=2
+for(let id of ['order','one','all'])el(id).onclick=()=>{mode=id;start(id==='all'?0:selected)}
+function showChart(open){el('chart').hidden=!open;el('quiz').hidden=open||pos===list.length;el('result').hidden=open||pos!==list.length;el('toggle').textContent=open?'もどる':'▦ 九九ひょう'}
+el('toggle').onclick=()=>showChart(el('chart').hidden)
+function start(n,retry){level=n;if(n){selected=n;if(mode==='all')mode='one'}
+list=retry||(n?(mode==='one'?shuffle([...nums]):nums).map(k=>[n,k]):shuffle([...nums]).map(a=>[a,1+Math.floor(Math.random()*9)]));marks=[];missed=[];pos=0;showChart(false);[...el('levels').children].forEach((b,i)=>b.className=i+1===n?'on':'');for(let b of el('modes').children)b.className=b.id===mode?'on':'';ask()}
+function progress(){el('track').innerHTML=list.map((_,i)=>'<b class="'+(marks[i]||(i===pos?'now':''))+'"></b>').join('')}
+function ask(){wrong=done=false;let [a,b]=list[pos],v=a*b
+el('label').textContent=(level?level+'のだん':'ぜんぶ')+'　'+(pos+1)+' / '+list.length
+progress();el('sum').innerHTML=a+' × '+b+' = <em>?</em>';el('msg').textContent='こたえを いれてね！';el('choices').innerHTML=el('dots').innerHTML='';el('next').hidden=true;el('hint').hidden=false
+el('hint').onclick=()=>{el('dots').style.gridTemplateColumns='repeat('+a+',14px)';el('dots').innerHTML='<i></i>'.repeat(v);el('msg').textContent=a+'こずつ '+b+'れつ。かぞえてみよう！'}
+let value='',again=false,pad=el('choices')
+pad.hidden=false
+for(let k of [7,8,9,4,5,6,1,2,3,'けす',0]){
+let key=button('choices',String(k),()=>{
+if(k==='けす')value=value.slice(0,-1)
+else{if(again||value==='0')value=''
+if(value.length>=2)return
+value+=k}
+again=false;el('sum').querySelector('em').textContent=value||'?';check.disabled=!value;el('msg').textContent=value?'これで いいかな？':'こたえを いれてね！'
+})
+if(k==='けす')key.className='erase'
+}
+let check=button('choices','こたえ<wbr>あわせ',()=>{
+if(done||!value)return
+if(Number(value)!==v){wrong=true;again=true;el('msg').textContent='おしい！ もういちど いれてね';return}
+done=true;marks.push(wrong?'miss':'ok');if(wrong)missed.push(list[pos]);progress();pad.hidden=true;el('dots').innerHTML=''
+el('sum').querySelector('em').textContent=v;el('msg').textContent='⭐ せいかい！ よくできたね！';el('hint').hidden=true;el('next').hidden=false;el('next').textContent=pos+1===list.length?'けっかを みる':'つぎへ'
+})
+check.className='check';check.disabled=true}
+document.addEventListener('keydown',e=>{
+if(el('quiz').hidden||e.ctrlKey||e.altKey||e.metaKey)return
+let k=e.key
+if(!/^[0-9]$/.test(k)&&!['Backspace','Delete','Enter'].includes(k))return
+if(k==='Enter'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+e.preventDefault();if(e.repeat)return
+if(done){if(k==='Enter')el('next').click();return}
+document.activeElement?.blur()
+let label=k==='Enter'?'こたえあわせ':k.length===1?k:'けす'
+;[...el('choices').children].find(b=>b.textContent===label).click()
+})
+el('next').onclick=()=>{if(++pos<list.length)return ask();showChart(false);el('result').innerHTML='<h2>🏆 '+(missed.length?'さいごまで できたね！':'ぜんもん せいかい！')+'</h2>１かいで できたのは '+(pos-missed.length)+' / '+pos+' もん<br>'+missed.map(([a,b])=>a+' × '+b+' = '+a*b).join('　')+'<br>';if(missed.length)button('result','まちがえた もんだいに ちょうせん',()=>start(level,missed)).className='on';button('result','もういちど',()=>start(level))}
+for(let a=0;a<=9;a++){let r=el('grid').insertRow();for(let b=0;b<=9;b++){let c=document.createElement(a*b?'td':'th');r.append(c);c.textContent=a*b||a||b||'×';if(a*b){c.tabIndex=0;c.onclick=()=>{el('read').textContent=a+' × '+b+' = '+a*b;document.querySelectorAll('td').forEach(t=>t.classList.toggle('lit',t.parentNode.rowIndex===a||t.cellIndex===b))};c.onkeydown=e=>{if(e.key==='Enter')c.click()}}}}
+start(2)
+</script></html>
